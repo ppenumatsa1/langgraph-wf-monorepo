@@ -1,4 +1,4 @@
-FROM node:20.19.0-alpine3.20 AS build
+FROM node:22-alpine@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32 AS build
 
 WORKDIR /app
 
@@ -8,7 +8,10 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
+FROM nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3 AS runtime
+
+# Preserve the unprivileged configuration without copying its older NGINX binary.
+COPY --from=nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03 /etc/nginx/nginx.conf /etc/nginx/nginx.conf
 
 USER root
 RUN apk add --no-cache gettext
